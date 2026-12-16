@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pétalos & Chispas | Regalos Artesanales Cute</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (títulos) y Quicksand (textos) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Configuración personalizada de Tailwind con la paleta pastel -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFF9F2',
+                        'pink-soft': '#FFD6E7',
+                        'pink-cute': '#FF9EBB',
+                        'pink-deep': '#E86A92',
+                        'lilac-soft': '#E8D7FF',
+                        'lilac-deep': '#9B72CF',
+                        'mint-soft': '#D4F8E8',
+                        'mint-deep': '#3EA37B',
+                        'butter-soft': '#FFF2B2',
+                        'butter-deep': '#D49A1A',
+                        'ink-cute': '#5C4B51'
+                    },
+                    boxShadow: {
+                        'cute': '0 10px 25px -5px rgba(255, 158, 187, 0.25), 0 8px 10px -6px rgba(232, 215, 255, 0.25)',
+                        'cute-hover': '0 15px 30px -5px rgba(255, 158, 187, 0.4), 0 10px 15px -6px rgba(232, 215, 255, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base */
+        body {
+            background-color: #FFF9F2;
+            color: #5C4B51;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Fondo sutil con puntitos pasteles */
+        .bg-polka {
+            background-image: radial-gradient(#FFD6E7 1.6px, transparent 1.6px), radial-gradient(#E8D7FF 1.6px, #FFF9F2 1.6px);
+            background-size: 42px 42px;
+            background-position: 0 0, 21px 21px;
+        }
+
+        /* Animación de pétalos cayendo suavemente */
+        @keyframes floatPetal {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.85; }
+            90% { opacity: 0.85; }
+            100% {
+                transform: translateY(105vh) translateX(45px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .petal {
+            position: fixed;
+            top: -10%;
+            pointer-events: none;
+            z-index: 5;
+            animation: floatPetal linear infinite;
+        }
+
+        /* Flotación suave para ilustraciones */
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: gentleBounce 3.5s ease-in-out infinite;
+        }
+
+        /* Transición suave entre pestañas SPA */
+        .tab-section {
+            display: none;
+            animation: fadeInTab 0.4s ease-out forwards;
+        }
+        .tab-section.active {
+            display: block;
+        }
+        @keyframes fadeInTab {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Botón activo de navegación */
+        .nav-btn.active {
+            background-color: #FFD6E7;
+            color: #5C4B51;
+            box-shadow: 0 4px 12px rgba(255, 158, 187, 0.45);
+        }
+
+        /* Efecto Polaroid en Galería */
+        .polaroid-card {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+        .polaroid-card:hover {
+            transform: translateY(-10px) rotate(0deg) scale(1.02) !important;
+            z-index: 15;
+        }
+
+        /* Scrollbar personalizada pastel */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #FFF9F2; }
+        ::-webkit-scrollbar-thumb {
+            background: #FFD6E7;
+            border-radius: 10px;
+            border: 2px solid #FFF9F2;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: #FF9EBB; }
+
+        /* Lienzo de pirotecnia fijo en el lateral derecho */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 34vw;
+            max-width: 460px;
+            min-width: 170px;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 40;
+        }
+    </style>
+</head>
+<body class="bg-polka min-h-screen flex flex-col relative selection:bg-pink-soft selection:text-ink-cute">
+
+    <!-- Contenedor de pétalos flotantes -->
+    <div id="petals-container" aria-hidden="true"></div>
+
+    <!-- Lienzo fijo en el lateral derecho para fuegos artificiales -->
+    <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+    <!-- Adorno floral SVG fijo en esquina superior izquierda -->
+    <div class="fixed top-20 left-0 pointer-events-none opacity-65 z-0 hidden xl:block" aria-hidden="true">
+        <svg width="135" height="135" viewBox="0 0 120 120" fill="none">
+            <circle cx="38" cy="38" r="22" fill="#FFD6E7"/>
+            <circle cx="64" cy="28" r="20" fill="#E8D7FF"/>
+            <circle cx="70" cy="58" r="22" fill="#FFD6E7"/>
+            <circle cx="44" cy="68" r="20" fill="#FFF2B2"/>
+            <circle cx="24" cy="53" r="18" fill="#D4F8E8"/>
+            <circle cx="49" cy="49" r="14" fill="#FF9EBB"/>
+            <circle cx="49" cy="49" r="7" fill="#FFF2B2"/>
+        </svg>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- BARRA DE NAVEGACIÓN FIJA (SIN CARRITO)                    -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b-2 border-pink-soft/70 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo de la marca -->
+                <button onclick="switchTab('inicio')" class="flex items-center gap-2.5 group focus:outline-none">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-soft to-lilac-soft flex items-center justify-center shadow-cute group-hover:scale-105 transition-transform">
+                        <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
+                            <circle cx="18" cy="10" r="6" fill="#FF9EBB"/>
+                            <circle cx="25" cy="15" r="6" fill="#FFD6E7"/>
+                            <circle cx="22" cy="24" r="6" fill="#E8D7FF"/>
+                            <circle cx="14" cy="24" r="6" fill="#D4F8E8"/>
+                            <circle cx="11" cy="15" r="6" fill="#FFD6E7"/>
+                            <circle cx="18" cy="18" r="5" fill="#FFF2B2"/>
+                            <path d="M29 5L30 8L33 9L30 10L29 13L28 10L25 9L28 8L29 5Z" fill="#D49A1A"/>
+                        </svg>
+                    </div>
+                    <div class="text-left">
+                        <span class="font-display font-bold text-xl sm:text-2xl bg-gradient-to-r from-pink-deep via-lilac-deep to-pink-cute bg-clip-text text-transparent block leading-none">
+                            Pétalos & Chispas
+                        </span>
+                        <span class="text-xs font-semibold text-ink-cute/70 tracking-wide">Regalos Artesanales Cute 🌸✨</span>
+                    </div>
+                </button>
+
+                <!-- Menú de navegación Desktop (6 Pestañas) -->
+                <nav class="hidden lg:flex items-center gap-1.5 bg-cream/90 p-1.5 rounded-full border border-pink-soft/70">
+                    <button onclick="switchTab('inicio')" data-tab="inicio" class="nav-btn active px-4 py-2 rounded-full font-display font-medium text-sm transition-all hover:bg-pink-soft/50">🏠 Inicio</button>
+                    <button onclick="switchTab('catalogo')" data-tab="catalogo" class="nav-btn px-4 py-2 rounded-full font-display font-medium text-sm transition-all hover:bg-pink-soft/50">🌸 Catálogo</button>
+                    <button onclick="switchTab('personalizacion')" data-tab="personalizacion" class="nav-btn px-4 py-2 rounded-full font-display font-medium text-sm transition-all hover:bg-pink-soft/50">🎀 Personalización</button>
+                    <button onclick="switchTab('paquetes')" data-tab="paquetes" class="nav-btn px-4 py-2 rounded-full font-display font-medium text-sm transition-all hover:bg-pink-soft/50">🎁 Paquetes</button>
+                    <button onclick="switchTab('galeria')" data-tab="galeria" class="nav-btn px-4 py-2 rounded-full font-display font-medium text-sm transition-all hover:bg-pink-soft/50">📸 Galería</button>
+                    <button onclick="switchTab('contacto')" data-tab="contacto" class="nav-btn px-4 py-2 rounded-full font-display font-medium text-sm transition-all hover:bg-pink-soft/50">💌 Contacto</button>
+                </nav>
+
+                <!-- Botón Cotizar Rápido (Desktop) + Menú Móvil -->
+                <div class="flex items-center gap-3">
+                    <button onclick="switchTab('contacto')" class="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-pink-cute to-lilac-deep text-white font-display font-semibold px-4 py-2.5 rounded-full shadow-cute text-sm hover:scale-105 active:scale-95 transition-all">
+                        ✨ Cotizar Idea
+                    </button>
+
+                    <!-- Botón Hamburguesa Móvil -->
+                    <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-2xl bg-pink-soft/60 text-ink-cute hover:bg-pink-soft transition-colors" aria-label="Abrir menú">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú desplegable Móvil -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-md border-t border-pink-soft/60 px-4 pt-3 pb-5 shadow-lg">
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="switchTab('inicio'); toggleMobileMenu()" data-tab="inicio" class="nav-btn active px-4 py-3 rounded-2xl font-display font-medium text-sm text-left transition-all bg-cream">🏠 Inicio</button>
+                <button onclick="switchTab('catalogo'); toggleMobileMenu()" data-tab="catalogo" class="nav-btn px-4 py-3 rounded-2xl font-display font-medium text-sm text-left transition-all bg-cream">🌸 Catálogo</button>
+                <button onclick="switchTab('personalizacion'); toggleMobileMenu()" data-tab="personalizacion" class="nav-btn px-4 py-3 rounded-2xl font-display font-medium text-sm text-left transition-all bg-cream">🎀 Personalización</button>
+                <button onclick="switchTab('paquetes'); toggleMobileMenu()" data-tab="paquetes" class="nav-btn px-4 py-3 rounded-2xl font-display font-medium text-sm text-left transition-all bg-cream">🎁 Paquetes</button>
+                <button onclick="switchTab('galeria'); toggleMobileMenu()" data-tab="galeria" class="nav-btn px-4 py-3 rounded-2xl font-display font-medium text-sm text-left transition-all bg-cream">📸 Galería</button>
+                <button onclick="switchTab('contacto'); toggleMobileMenu()" data-tab="contacto" class="nav-btn px-4 py-3 rounded-2xl font-display font-medium text-sm text-left transition-all bg-cream">💌 Contacto</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- CONTENIDO PRINCIPAL (6 PESTAÑAS SPA)                      -->
+    <!-- ========================================================= -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 1: INICIO                                     -->
+        <!-- ===================================================== -->
+        <section id="tab-inicio" class="tab-section active space-y-12">
+            <!-- Hero Banner Adorable -->
+            <div class="relative bg-gradient-to-br from-white via-pink-soft/35 to-lilac-soft/45 rounded-[2.5rem] p-8 sm:p-12 shadow-cute border-2 border-white overflow-hidden">
+                <!-- Flor decorativa esquina -->
+                <div class="absolute -top-6 -right-6 opacity-45 pointer-events-none">
+                    <svg width="150" height="150" viewBox="0 0 120 120" fill="none">
+                        <circle cx="60" cy="30" r="24" fill="#FFD6E7"/>
+                        <circle cx="88" cy="52" r="24" fill="#E8D7FF"/>
+                        <circle cx="76" cy="84" r="24" fill="#FFF2B2"/>
+                        <circle cx="44" cy="84" r="24" fill="#D4F8E8"/>
+                        <circle cx="32" cy="52" r="24" fill="#FFD6E7"/>
+                        <circle cx="60" cy="60" r="18" fill="#FF9EBB"/>
+                    </svg>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center relative z-10">
+                    <div class="space-y-6 text-center lg:text-left">
+                        <span class="inline-flex items-center gap-2 bg-butter-soft text-ink-cute font-display font-semibold text-sm px-4 py-1.5 rounded-full shadow-sm">
+                            ✨ Taller artesanal de regalos llenos de ternura 🌸
+                        </span>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-bold leading-tight text-ink-cute">
+                            Regala <span class="text-pink-deep">sonrisas</span> envueltas en <span class="text-lilac-deep">flores</span> y chispas
+                        </h1>
+                        <p class="text-base sm:text-lg text-ink-cute/80 font-medium leading-relaxed">
+                            Bienvenido a <strong>Pétalos & Chispas</strong>. Diseñamos cajas sorpresa, ramos eternos y detalles personalizados en tonos pasteles para convertir cualquier fecha en un recuerdo inolvidable.
+                        </p>
+                        <div class="flex flex-wrap justify-center lg:justify-start gap-4 pt-2">
+                            <button onclick="switchTab('catalogo')" class="bg-gradient-to-r from-pink-cute to-pink-deep text-white font-display font-semibold px-7 py-3.5 rounded-full shadow-cute hover:shadow-cute-hover hover:scale-105 transition-all flex items-center gap-2">
+                                🌸 Explorar Catálogo
+                            </button>
+                            <button onclick="switchTab('personalizacion')" class="bg-white hover:bg-lilac-soft/40 text-ink-cute border-2 border-lilac-soft font-display font-semibold px-7 py-3.5 rounded-full shadow-sm hover:scale-105 transition-all flex items-center gap-2">
+                                🎀 Diseñar mi Idea
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustración SVG Adorable: Caja de regalo kawaii con flores -->
+                    <div class="flex justify-center">
+                        <div class="animate-float relative">
+                            <svg class="w-64 h-64 sm:w-80 sm:h-80 drop-shadow-xl" viewBox="0 0 260 260" fill="none">
+                                <circle cx="130" cy="135" r="105" fill="#FFF2B2" fill-opacity="0.6"/>
+                                <circle cx="130" cy="135" r="85" fill="#FFD6E7" fill-opacity="0.45"/>
+                                
+                                <!-- Flores saliendo de la caja -->
+                                <g>
+                                    <circle cx="85" cy="75" r="14" fill="#FF9EBB"/>
+                                    <circle cx="72" cy="85" r="12" fill="#FFD6E7"/>
+                                    <circle cx="98" cy="85" r="12" fill="#FFD6E7"/>
+                                    <circle cx="85" cy="85" r="8" fill="#FFF2B2"/>
+                                    
+                                    <circle cx="175" cy="72" r="14" fill="#E8D7FF"/>
+                                    <circle cx="162" cy="82" r="12" fill="#D4F8E8"/>
+                                    <circle cx="188" cy="82" r="12" fill="#E8D7FF"/>
+                                    <circle cx="175" cy="82" r="8" fill="#FFF2B2"/>
+                                    
+                                    <circle cx="130" cy="58" r="16" fill="#FFD6E7"/>
+                                    <circle cx="115" cy="70" r="14" fill="#FF9EBB"/>
+                                    <circle cx="145" cy="70" r="14" fill="#FF9EBB"/>
+                                    <circle cx="130" cy="72" r="10" fill="#FFF2B2"/>
+
+                                    <ellipse cx="105" cy="95" rx="14" ry="7" transform="rotate(-30 105 95)" fill="#3EA37B" fill-opacity="0.55"/>
+                                    <ellipse cx="155" cy="95" rx="14" ry="7" transform="rotate(30 155 95)" fill="#3EA37B" fill-opacity="0.55"/>
+                                </g>
+
+                                <!-- Cuerpo de la Caja -->
+                                <rect x="65" y="115" width="130" height="100" rx="18" fill="#FF9EBB" stroke="#FFFFFF" stroke-width="4"/>
+                                <rect x="118" y="115" width="24" height="100" fill="#FFF2B2"/>
+                                <!-- Tapa -->
+                                <rect x="55" y="95" width="150" height="30" rx="12" fill="#FFD6E7" stroke="#FFFFFF" stroke-width="4"/>
+                                <rect x="118" y="95" width="24" height="30" fill="#FFF2B2"/>
+                                
+                                <!-- Carita Kawaii -->
+                                <circle cx="95" cy="162" r="5" fill="#5C4B51"/>
+                                <circle cx="93" cy="160" r="1.5" fill="#FFFFFF"/>
+                                <circle cx="165" cy="162" r="5" fill="#5C4B51"/>
+                                <circle cx="163" cy="160" r="1.5" fill="#FFFFFF"/>
+                                <ellipse cx="85" cy="170" rx="7" ry="4" fill="#E86A92" fill-opacity="0.5"/>
+                                <ellipse cx="175" cy="170" rx="7" ry="4" fill="#E86A92" fill-opacity="0.5"/>
+                                <path d="M122 168Q130 176 138 168" stroke="#5C4B51" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+
+                                <!-- Chispas -->
+                                <path d="M45 60L48 68L56 71L48 74L45 82L42 74L34 71L42 68L45 60Z" fill="#D49A1A"/>
+                                <path d="M215 110L217 116L223 118L217 120L215 126L213 120L207 118L213 116L215 110Z" fill="#E86A92"/>
+                                <path d="M205 55L207 60L212 62L207 64L205 69L203 64L198 62L203 60L205 55Z" fill="#9B72CF"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Divisor Floral -->
+            <div class="flex items-center justify-center gap-4 text-pink-cute opacity-85">
+                <div class="h-0.5 w-24 bg-gradient-to-r from-transparent to-pink-soft rounded-full"></div>
+                <span class="text-xl">🌸 ✨ 🌷 ✨ 🌸</span>
+                <div class="h-0.5 w-24 bg-gradient-to-l from-transparent to-pink-soft rounded-full"></div>
+            </div>
+
+            <!-- Propuesta de Valor -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-3xl p-6 shadow-cute border-2 border-pink-soft/70 text-center hover:-translate-y-1 transition-transform">
+                    <div class="w-16 h-16 mx-auto bg-pink-soft rounded-2xl flex items-center justify-center text-3xl mb-4">💖</div>
+                    <h3 class="font-display font-bold text-xl text-ink-cute mb-2">Hecho con Amor</h3>
+                    <p class="text-sm text-ink-cute/80">Cada detalle es armado a mano con paciencia, cuidando armonía de colores, aromas suaves y acabados impecables.</p>
+                </div>
+                <div class="bg-white rounded-3xl p-6 shadow-cute border-2 border-mint-soft/80 text-center hover:-translate-y-1 transition-transform">
+                    <div class="w-16 h-16 mx-auto bg-mint-soft rounded-2xl flex items-center justify-center text-3xl mb-4">🎀</div>
+                    <h3 class="font-display font-bold text-xl text-ink-cute mb-2">Empaques Artesanales</h3>
+                    <p class="text-sm text-ink-cute/80">Usamos papel coreano, listones de satín, pétalos secos y cajas pasteles que enamoran desde antes de abrirlas.</p>
+                </div>
+                <div class="bg-white rounded-3xl p-6 shadow-cute border-2 border-lilac-soft/80 text-center hover:-translate-y-1 transition-transform">
+                    <div class="w-16 h-16 mx-auto bg-lilac-soft rounded-2xl flex items-center justify-center text-3xl mb-4">💌</div>
+                    <h3 class="font-display font-bold text-xl text-ink-cute mb-2">Detalles Personalizados</h3>
+                    <p class="text-sm text-ink-cute/80">Adaptamos colores, flores, dulces y tarjetas escritas a mano para que tu regalo sea verdaderamente único.</p>
+                </div>
+            </div>
+
+            <!-- Tarjetas Destacadas de lo que ofrece la tienda -->
+            <div class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <span class="text-pink-deep font-display font-semibold text-sm uppercase tracking-wider">Lo que creamos para ti</span>
+                        <h2 class="text-3xl font-display font-bold text-ink-cute">Creaciones Destacadas 🌟</h2>
+                    </div>
+                    <button onclick="switchTab('catalogo')" class="text-lilac-deep font-display font-semibold hover:underline self-start sm:self-auto">
+                        Ver catálogo completo →
+                    </button>
+                </div>
+                <div id="featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Renderizado por JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 2: CATÁLOGO (INFORMATIVO + MODAL DETALLES)    -->
+        <!-- ===================================================== -->
+        <section id="tab-catalogo" class="tab-section space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="inline-block bg-pink-soft/70 text-pink-deep font-display font-semibold text-xs px-4 py-1 rounded-full">🌸 Vitrina Informativa</span>
+                <h2 class="text-3xl sm:text-4xl font-display font-bold text-ink-cute">Nuestro Catálogo Cute</h2>
+                <p class="text-ink-cute/80">Explora nuestras categorías y conoce los precios de referencia. Haz clic en <strong>"Ver detalles"</strong> para descubrir todo lo que incluye cada creación.</p>
+            </div>
+
+            <!-- Filtros por categoría -->
+            <div class="flex flex-wrap justify-center gap-2.5" id="catalog-filters">
+                <button onclick="filterCatalog('Todos')" class="filter-btn active px-5 py-2.5 rounded-full font-display font-semibold text-sm bg-pink-cute text-white shadow-sm transition-all">✨ Todos</button>
+                <button onclick="filterCatalog('Cajas Sorpresa')" class="filter-btn px-5 py-2.5 rounded-full font-display font-semibold text-sm bg-white text-ink-cute border border-pink-soft hover:bg-pink-soft/40 transition-all">🎁 Cajas Sorpresa</button>
+                <button onclick="filterCatalog('Flores & Ramos')" class="filter-btn px-5 py-2.5 rounded-full font-display font-semibold text-sm bg-white text-ink-cute border border-pink-soft hover:bg-pink-soft/40 transition-all">🌷 Flores & Ramos</button>
+                <button onclick="filterCatalog('Tazas & Peluches')" class="filter-btn px-5 py-2.5 rounded-full font-display font-semibold text-sm bg-white text-ink-cute border border-pink-soft hover:bg-pink-soft/40 transition-all">🧸 Tazas & Peluches</button>
+                <button onclick="filterCatalog('Detalles Dulces')" class="filter-btn px-5 py-2.5 rounded-full font-display font-semibold text-sm bg-white text-ink-cute border border-pink-soft hover:bg-pink-soft/40 transition-all">🧁 Detalles Dulces</button>
+            </div>
+
+            <!-- Grid de productos -->
+            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Renderizado por JS -->
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 3: PERSONALIZACIÓN (GUÍA + DISEÑADOR DE IDEAS)-->
+        <!-- ===================================================== -->
+        <section id="tab-personalizacion" class="tab-section space-y-10">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="inline-block bg-lilac-soft/80 text-lilac-deep font-display font-semibold text-xs px-4 py-1 rounded-full">🎀 Regalos a Medida</span>
+                <h2 class="text-3xl sm:text-4xl font-display font-bold text-ink-cute">¿Cómo funcionan los regalos personalizados?</h2>
+                <p class="text-ink-cute/80">En 3 pasos súper sencillos creamos el detalle exacto que imaginas.</p>
+            </div>
+
+            <!-- Guía paso a paso -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-white rounded-3xl p-6 shadow-cute border-2 border-pink-soft/60 relative">
+                    <span class="w-9 h-9 rounded-full bg-pink-soft text-pink-deep font-display font-bold flex items-center justify-center mb-3">1</span>
+                    <h3 class="font-display font-bold text-lg mb-1">Imagina y Combina</h3>
+                    <p class="text-xs sm:text-sm text-ink-cute/80">Usa nuestro diseñador interactivo abajo para elegir colores, moño, flores y tu dedicatoria.</p>
+                </div>
+                <div class="bg-white rounded-3xl p-6 shadow-cute border-2 border-lilac-soft/70 relative">
+                    <span class="w-9 h-9 rounded-full bg-lilac-soft text-lilac-deep font-display font-bold flex items-center justify-center mb-3">2</span>
+                    <h3 class="font-display font-bold text-lg mb-1">Cotiza tu Idea</h3>
+                    <p class="text-xs sm:text-sm text-ink-cute/80">Envíanos tu combinación desde la pestaña Contacto y te confirmamos precio exacto y disponibilidad.</p>
+                </div>
+                <div class="bg-white rounded-3xl p-6 shadow-cute border-2 border-mint-soft/80 relative">
+                    <span class="w-9 h-9 rounded-full bg-mint-soft text-mint-deep font-display font-bold flex items-center justify-center mb-3">3</span>
+                    <h3 class="font-display font-bold text-lg mb-1">Lo Armamos con Magia</h3>
+                    <p class="text-xs sm:text-sm text-ink-cute/80">Preparamos tu regalo artesanalmente, te enviamos foto previa y coordinamos la entrega.</p>
+                </div>
+            </div>
+
+            <!-- Diseñador de Ideas Interactivo -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Panel de Opciones -->
+                <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 sm:p-8 shadow-cute border-2 border-pink-soft/60 space-y-6">
+                    <h3 class="font-display font-bold text-2xl text-ink-cute">✨ Diseñador de Ideas en Vivo</h3>
+
+                    <!-- 1. Color de caja -->
+                    <div class="space-y-3">
+                        <p class="font-display font-bold text-sm text-ink-cute">1. Elige el color de la caja:</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <button onclick="updateIdea('boxColor', '#FFD6E7', 'Rosa Pastel')" class="idea-color-btn ring-2 ring-pink-deep bg-pink-soft/50 p-3 rounded-2xl text-center transition-all">
+                                <div class="w-8 h-8 rounded-full bg-[#FFD6E7] border-2 border-white shadow-sm mx-auto mb-1"></div>
+                                <span class="text-xs font-bold block">Rosa Pastel</span>
+                            </button>
+                            <button onclick="updateIdea('boxColor', '#E8D7FF', 'Lavanda')" class="idea-color-btn bg-cream p-3 rounded-2xl text-center transition-all hover:bg-lilac-soft/40">
+                                <div class="w-8 h-8 rounded-full bg-[#E8D7FF] border-2 border-white shadow-sm mx-auto mb-1"></div>
+                                <span class="text-xs font-bold block">Lavanda</span>
+                            </button>
+                            <button onclick="updateIdea('boxColor', '#D4F8E8', 'Menta')" class="idea-color-btn bg-cream p-3 rounded-2xl text-center transition-all hover:bg-mint-soft/50">
+                                <div class="w-8 h-8 rounded-full bg-[#D4F8E8] border-2 border-white shadow-sm mx-auto mb-1"></div>
+                                <span class="text-xs font-bold block">Menta</span>
+                            </button>
+                            <button onclick="updateIdea('boxColor', '#FFF2B2', 'Amarillo Sol')" class="idea-color-btn bg-cream p-3 rounded-2xl text-center transition-all hover:bg-butter-soft/60">
+                                <div class="w-8 h-8 rounded-full bg-[#FFF2B2] border-2 border-white shadow-sm mx-auto mb-1"></div>
+                                <span class="text-xs font-bold block">Amarillo Sol</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Tipo de moño -->
+                    <div class="space-y-3">
+                        <p class="font-display font-bold text-sm text-ink-cute">2. Elige el estilo de moño / listón:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button onclick="updateIdea('ribbon', '#FF9EBB', 'Satín Rosa')" id="rib-Satín Rosa" class="idea-rib-btn p-3 rounded-2xl border-2 border-pink-deep bg-pink-soft/30 text-center font-display text-sm transition-all">
+                                🎀 Satín Rosa
+                            </button>
+                            <button onclick="updateIdea('ribbon', '#FFF2B2', 'Dorado Suave')" id="rib-Dorado Suave" class="idea-rib-btn p-3 rounded-2xl border-2 border-pink-soft bg-cream text-center font-display text-sm transition-all">
+                                ✨ Dorado Suave
+                            </button>
+                            <button onclick="updateIdea('ribbon', '#9B72CF', 'Terciopelo Lila')" id="rib-Terciopelo Lila" class="idea-rib-btn p-3 rounded-2xl border-2 border-pink-soft bg-cream text-center font-display text-sm transition-all">
+                                💜 Terciopelo Lila
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Flor decorativa -->
+                    <div class="space-y-3">
+                        <p class="font-display font-bold text-sm text-ink-cute">3. Elige la flor decorativa:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button onclick="updateIdea('flower', '🌹', 'Rosas Eternas')" id="flw-Rosas Eternas" class="idea-flw-btn p-3 rounded-2xl border-2 border-lilac-deep bg-lilac-soft/35 text-center font-display text-sm transition-all">
+                                🌹 Rosas Eternas
+                            </button>
+                            <button onclick="updateIdea('flower', '🌷', 'Tulipanes Pastel')" id="flw-Tulipanes Pastel" class="idea-flw-btn p-3 rounded-2xl border-2 border-lilac-soft bg-cream text-center font-display text-sm transition-all">
+                                🌷 Tulipanes Pastel
+                            </button>
+                            <button onclick="updateIdea('flower', '🌼', 'Margaritas Cute')" id="flw-Margaritas Cute" class="idea-flw-btn p-3 rounded-2xl border-2 border-lilac-soft bg-cream text-center font-display text-sm transition-all">
+                                🌼 Margaritas Cute
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Dedicatoria -->
+                    <div class="space-y-2">
+                        <p class="font-display font-bold text-sm text-ink-cute">4. Escribe tu dedicatoria para la tarjeta:</p>
+                        <textarea id="idea-note" oninput="updateIdeaNote(this.value)" rows="2" maxlength="100" placeholder="Ej: ¡Feliz día! Gracias por llenar mi vida de alegría 🌸✨" class="w-full rounded-2xl border-2 border-pink-soft/70 bg-cream px-4 py-3 text-sm focus:outline-none focus:border-pink-deep transition-colors"></textarea>
+                    </div>
+                </div>
+
+                <!-- Vista Previa en Vivo -->
+                <div class="lg:col-span-5 bg-gradient-to-b from-white to-pink-soft/25 rounded-[2rem] p-6 sm:p-8 shadow-cute border-2 border-white sticky top-24 text-center space-y-5">
+                    <span class="inline-block bg-butter-soft text-ink-cute font-display font-semibold text-xs px-3 py-1 rounded-full">✨ Vista Previa de tu Idea</span>
+                    
+                    <div class="relative py-3 flex justify-center">
+                        <div class="relative w-56 h-56 flex items-center justify-center">
+                            <svg class="w-52 h-52 drop-shadow-md transition-all duration-300" viewBox="0 0 220 220" fill="none">
+                                <circle cx="110" cy="115" r="90" fill="#FFF9F2" stroke="#FFD6E7" stroke-width="2" stroke-dasharray="6 6"/>
+                                <!-- Cuerpo caja -->
+                                <rect id="svg-idea-body" x="45" y="95" width="130" height="85" rx="16" fill="#FFD6E7" stroke="#FFFFFF" stroke-width="4"/>
+                                <!-- Listón vertical -->
+                                <rect id="svg-idea-ribbon-v" x="98" y="95" width="24" height="85" fill="#FF9EBB"/>
+                                <!-- Tapa -->
+                                <rect id="svg-idea-lid" x="38" y="78" width="144" height="26" rx="10" fill="#FFD6E7" stroke="#FFFFFF" stroke-width="4"/>
+                                <rect id="svg-idea-ribbon-h" x="98" y="78" width="24" height="26" fill="#FF9EBB"/>
+                                <!-- Carita kawaii -->
+                                <circle cx="78" cy="138" r="4" fill="#5C4B51"/>
+                                <circle cx="142" cy="138" r="4" fill="#5C4B51"/>
+                                <path d="M104 143Q110 149 116 143" stroke="#5C4B51" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                            <!-- Flor sobre la caja -->
+                            <div id="preview-idea-flower" class="absolute top-3 left-1/2 -translate-x-1/2 text-4xl drop-shadow-sm animate-bounce">🌹</div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta previa -->
+                    <div class="bg-white/95 rounded-2xl p-3.5 border border-pink-soft/80 shadow-sm text-left">
+                        <p class="text-[11px] font-display font-bold text-pink-deep uppercase tracking-wider mb-1">💌 Tarjeta personalizada:</p>
+                        <p id="preview-idea-note" class="text-sm italic text-ink-cute/80">"¡Con todo mi cariño para ti! 🌸"</p>
+                    </div>
+
+                    <!-- Resumen -->
+                    <div class="bg-cream rounded-2xl p-4 text-sm space-y-1.5 text-left border border-pink-soft/50">
+                        <div class="flex justify-between"><span>Color de caja:</span> <strong id="sum-box">Rosa Pastel</strong></div>
+                        <div class="flex justify-between"><span>Moño / Listón:</span> <strong id="sum-ribbon">Satín Rosa</strong></div>
+                        <div class="flex justify-between"><span>Flor decorativa:</span> <strong id="sum-flower">Rosas Eternas</strong></div>
+                    </div>
+
+                    <button onclick="quoteCustomIdea()" class="w-full bg-gradient-to-r from-pink-cute to-lilac-deep text-white font-display font-bold py-4 rounded-full shadow-cute hover:shadow-cute-hover hover:scale-[1.02] active:scale-95 transition-all text-base">
+                        💌 Ir a Contacto y Cotizar esta Idea
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 4: PAQUETES POR OCASIÓN                       -->
+        <!-- ===================================================== -->
+        <section id="tab-paquetes" class="tab-section space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="inline-block bg-butter-soft text-butter-deep font-display font-semibold text-xs px-4 py-1 rounded-full">🎉 Combos Especiales</span>
+                <h2 class="text-3xl sm:text-4xl font-display font-bold text-ink-cute">Paquetes por Ocasión</h2>
+                <p class="text-ink-cute/80">Conoce nuestras combinaciones más pedidas para celebrar cada momento importante. Todos se pueden ajustar a tus colores favoritos.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="packages-grid">
+                <!-- Renderizado por JS -->
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 5: GALERÍA ESTILO POLAROID                    -->
+        <!-- ===================================================== -->
+        <section id="tab-galeria" class="tab-section space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="inline-block bg-mint-soft text-mint-deep font-display font-semibold text-xs px-4 py-1 rounded-full">📸 Nuestras Creaciones</span>
+                <h2 class="text-3xl sm:text-4xl font-display font-bold text-ink-cute">Galería Pastel</h2>
+                <p class="text-ink-cute/80">Algunos de los regalitos que hemos diseñado con mucho cariño. Haz clic en cualquier Polaroid para verla en grande.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 pt-2" id="gallery-grid">
+                <!-- Renderizado por JS -->
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 6: CONTACTO, SOBRE NOSOTROS Y FAQ             -->
+        <!-- ===================================================== -->
+        <section id="tab-contacto" class="tab-section space-y-10">
+            <!-- Breve historia Sobre Nosotros -->
+            <div class="bg-gradient-to-r from-pink-soft/45 via-white to-lilac-soft/45 rounded-[2rem] p-6 sm:p-8 shadow-cute border-2 border-white flex flex-col md:flex-row items-center gap-6">
+                <div class="w-20 h-20 rounded-3xl bg-white shadow-sm flex items-center justify-center text-4xl shrink-0">🌸✨</div>
+                <div class="text-center md:text-left space-y-1.5">
+                    <span class="text-xs font-display font-bold text-pink-deep uppercase tracking-wider">Sobre Nosotros</span>
+                    <h2 class="text-2xl sm:text-3xl font-display font-bold text-ink-cute">La historia de Pétalos & Chispas</h2>
+                    <p class="text-sm text-ink-cute/80 leading-relaxed">
+                        Nacimos con la ilusión de rescatar la magia de regalar detalles hechos a mano. Creemos que un buen regalo no solo se entrega: se siente en el aroma de las flores, la suavidad de un listón pastel y las palabras escritas con el corazón.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Formulario de consultas y cotizaciones -->
+                <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 sm:p-8 shadow-cute border-2 border-pink-soft/60">
+                    <h3 class="font-display font-bold text-2xl text-ink-cute mb-2">Envíanos tu consulta o cotización 💌</h3>
+                    <p class="text-xs sm:text-sm text-ink-cute/75 mb-5">Cuéntanos qué fecha celebras y qué estilo te gustaría. Te responderemos muy pronto.</p>
+                    
+                    <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-bold mb-1.5">Tu Nombre *</label>
+                                <input type="text" id="contact-name" required placeholder="Ej: Sofía Martínez" class="w-full rounded-2xl border-2 border-pink-soft/60 bg-cream px-4 py-3 text-sm focus:outline-none focus:border-pink-deep">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1.5">Correo o WhatsApp *</label>
+                                <input type="text" id="contact-email" required placeholder="sofia@ejemplo.com / 55..." class="w-full rounded-2xl border-2 border-pink-soft/60 bg-cream px-4 py-3 text-sm focus:outline-none focus:border-pink-deep">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1.5">Motivo de tu mensaje</label>
+                            <select id="contact-topic" class="w-full rounded-2xl border-2 border-pink-soft/60 bg-cream px-4 py-3 text-sm focus:outline-none focus:border-pink-deep">
+                                <option value="Cotización personalizada">Cotización de regalo personalizado</option>
+                                <option value="Información de catálogo">Información de un regalo del catálogo</option>
+                                <option value="Paquete por ocasión">Cotizar paquete por ocasión</option>
+                                <option value="Eventos / Mayoreo">Regalos para eventos o mayoreo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1.5">Cuéntanos tu idea *</label>
+                            <textarea id="contact-msg" required rows="4" placeholder="Describe colores, fecha de entrega y qué te gustaría incluir..." class="w-full rounded-2xl border-2 border-pink-soft/60 bg-cream px-4 py-3 text-sm focus:outline-none focus:border-pink-deep"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-pink-cute to-pink-deep text-white font-display font-bold py-3.5 rounded-full shadow-cute hover:scale-[1.01] active:scale-95 transition-all">
+                            ✨ Enviar Consulta
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Información, Redes y FAQ -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-gradient-to-br from-lilac-soft/45 to-pink-soft/45 rounded-[2rem] p-6 sm:p-8 shadow-cute border-2 border-white space-y-5">
+                        <h3 class="font-display font-bold text-xl text-ink-cute">Horarios, Ubicación y Redes 🕒</h3>
+                        <ul class="space-y-3 text-sm font-medium">
+                            <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-sm">📅</span> Lunes a Sábado: 9:30 AM - 7:30 PM</li>
+                            <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-sm">🌷</span> Domingos: Entregas previamente agendadas</li>
+                            <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-sm">📍</span> Taller creativo en CDMX y envíos locales</li>
+                            <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-sm">💬</span> WhatsApp: +52 55 1234 5678</li>
+                        </ul>
+                        <div class="pt-1 flex flex-wrap gap-2.5">
+                            <button onclick="showToast('💬 WhatsApp: +52 55 1234 5678')" class="bg-mint-soft hover:bg-mint-deep hover:text-white px-4 py-2 rounded-full text-xs font-bold shadow-sm transition-colors">WhatsApp</button>
+                            <button onclick="showToast('📸 Instagram: @PetalosYChispas')" class="bg-white hover:bg-pink-soft px-4 py-2 rounded-full text-xs font-bold shadow-sm transition-colors">Instagram</button>
+                            <button onclick="showToast('🎵 TikTok: @PetalosYChispas')" class="bg-white hover:bg-lilac-soft px-4 py-2 rounded-full text-xs font-bold shadow-sm transition-colors">TikTok</button>
+                            <button onclick="showToast('📌 Pinterest: @PetalosYChispas')" class="bg-white hover:bg-butter-soft px-4 py-2 rounded-full text-xs font-bold shadow-sm transition-colors">Pinterest</button>
+                        </div>
+                    </div>
+
+                    <!-- Acordeón de Preguntas Frecuentes -->
+                    <div class="bg-white rounded-[2rem] p-6 shadow-cute border-2 border-pink-soft/60 space-y-3">
+                        <h3 class="font-display font-bold text-xl text-ink-cute mb-2">Preguntas Frecuentes 💭</h3>
+                        
+                        <div class="border border-pink-soft/70 rounded-2xl overflow-hidden">
+                            <button onclick="toggleFaq(1)" class="w-full px-4 py-3 text-left font-display font-semibold text-sm flex justify-between items-center bg-cream/70 hover:bg-pink-soft/30">
+                                <span>¿Con cuánta anticipación debo agendar?</span>
+                                <span id="faq-icon-1" class="text-pink-deep font-bold">+</span>
+                            </button>
+                            <div id="faq-content-1" class="hidden px-4 py-3 text-xs text-ink-cute/80 bg-white">
+                                Recomendamos agendar con al menos 24 a 48 horas de anticipación para asegurar tus flores y tonos pasteles favoritos.
+                            </div>
+                        </div>
+
+                        <div class="border border-pink-soft/70 rounded-2xl overflow-hidden">
+                            <button onclick="toggleFaq(2)" class="w-full px-4 py-3 text-left font-display font-semibold text-sm flex justify-between items-center bg-cream/70 hover:bg-pink-soft/30">
+                                <span>¿Hacen entregas a domicilio?</span>
+                                <span id="faq-icon-2" class="text-pink-deep font-bold">+</span>
+                            </button>
+                            <div id="faq-content-2" class="hidden px-4 py-3 text-xs text-ink-cute/80 bg-white">
+                                ¡Sí! Contamos con envío cuidadoso en zona metropolitana y también puedes pasar a recoger a nuestro taller.
+                            </div>
+                        </div>
+
+                        <div class="border border-pink-soft/70 rounded-2xl overflow-hidden">
+                            <button onclick="toggleFaq(3)" class="w-full px-4 py-3 text-left font-display font-semibold text-sm flex justify-between items-center bg-cream/70 hover:bg-pink-soft/30">
+                                <span>¿Puedo cambiar los dulces o colores?</span>
+                                <span id="faq-icon-3" class="text-pink-deep font-bold">+</span>
+                            </button>
+                            <div id="faq-content-3" class="hidden px-4 py-3 text-xs text-ink-cute/80 bg-white">
+                                ¡Por supuesto! Todos nuestros paquetes y cajas del catálogo se pueden adaptar a alergias, gustos o paletas de color específicas.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- PIE DE PÁGINA                                             -->
+    <!-- ========================================================= -->
+    <footer class="bg-white/90 border-t-2 border-pink-soft/60 mt-16 py-8 relative z-10">
+        <div class="max-w-6xl mx-auto px-4 text-center space-y-2">
+            <p class="font-display font-bold text-lg text-pink-deep">🌸 Pétalos & Chispas ✨</p>
+            <p class="text-xs sm:text-sm text-ink-cute/70">Regalos artesanales con amor, flores y chispas de alegría. © 2026 Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- BOTONES FLOTANTES DISCRETOS DE PIROTECNIA                 -->
+    <!-- ========================================================= -->
+    <div class="fixed bottom-5 right-5 z-50 flex items-center gap-2">
+        <button id="toggle-fw-btn" onclick="toggleFireworks()" title="Pausar o reanudar fuegos artificiales" class="bg-white/90 hover:bg-lilac-soft text-ink-cute border-2 border-lilac-soft font-display font-semibold px-3.5 py-2.5 rounded-full shadow-cute text-xs sm:text-sm transition-all hover:scale-105">
+            ⏸️ Pausar
+        </button>
+        <button onclick="launchFireworkBurst(5)" class="bg-gradient-to-r from-pink-cute via-butter-soft to-lilac-soft text-ink-cute border-2 border-white font-display font-bold px-4 py-2.5 rounded-full shadow-cute hover:shadow-cute-hover hover:scale-105 active:scale-95 transition-all text-xs sm:text-sm flex items-center gap-1.5">
+            🎆 ¡Más Chispas!
+        </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL INFORMATIVO (DETALLES DE CATÁLOGO Y LIGHTBOX)       -->
+    <!-- ========================================================= -->
+    <div id="info-modal" onclick="if(event.target === this) closeModal()" class="fixed inset-0 bg-ink-cute/45 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] max-w-md w-full p-6 sm:p-8 shadow-2xl border-4 border-pink-soft text-center space-y-4 relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-cream hover:bg-pink-soft flex items-center justify-center font-bold text-ink-cute">✕</button>
+            <div id="modal-visual" class="w-28 h-28 mx-auto rounded-3xl bg-pink-soft/40 flex items-center justify-center text-6xl shadow-sm">🌸</div>
+            <div>
+                <span id="modal-badge" class="inline-block bg-lilac-soft/70 text-lilac-deep font-display font-bold text-xs px-3 py-1 rounded-full mb-2">Categoría</span>
+                <h3 id="modal-title" class="font-display font-bold text-2xl text-ink-cute">Título</h3>
+            </div>
+            <p id="modal-desc" class="text-sm text-ink-cute/80 leading-relaxed">Descripción</p>
+            <div id="modal-extra" class="bg-cream rounded-2xl p-3.5 text-left text-xs space-y-1 border border-pink-soft/50 hidden"></div>
+            <div id="modal-price-row" class="hidden pt-1">
+                <span class="text-xs text-ink-cute/60 block">Precio de referencia</span>
+                <span id="modal-price" class="font-display font-bold text-2xl text-pink-deep">$0 MXN</span>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+                <button id="modal-quote-btn" class="hidden bg-gradient-to-r from-pink-cute to-pink-deep text-white font-display font-bold px-5 py-2.5 rounded-full shadow-sm hover:scale-105 transition-all text-sm">
+                    💌 Cotizar este regalo
+                </button>
+                <button onclick="closeModal()" class="bg-pink-soft/70 hover:bg-pink-soft text-ink-cute font-display font-bold px-5 py-2.5 rounded-full transition-colors text-sm">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-ink-cute text-white font-display text-sm px-5 py-3 rounded-full shadow-lg z-50 opacity-0 pointer-events-none transition-all duration-300 text-center max-w-[90vw]">
+        ¡Listo! 🌸
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA JAVASCRIPT INTEGRADA                               -->
+    <!-- ========================================================= -->
+    <script>
+        /* =========================================================
+           1. DATOS INFORMATIVOS (CATÁLOGO, PAQUETES, GALERÍA)
+        ========================================================= */
+        const catalogItems = [
+            {
+                id: 1, name: "Caja Sorpresa Dulce Amanecer", category: "Cajas Sorpresa", price: "Desde $490 MXN",
+                tag: "Favorito", emoji: "🎁", bg: "bg-pink-soft/45", featured: true,
+                desc: "Nuestra caja insignia en tonos rosas y crema, ideal para sorprender por la mañana.",
+                includes: ["Caja rígida pastel con listón de satín", "Taza kawaii de cerámica", "Galletas decoradas y flores secas", "Tarjeta escrita a mano"]
+            },
+            {
+                id: 2, name: "Ramo de Tulipanes Eternos", category: "Flores & Ramos", price: "Desde $380 MXN",
+                tag: "Hecho a Mano", emoji: "🌷", bg: "bg-mint-soft/55", featured: true,
+                desc: "6 tulipanes eternos elaborados en listón de satín envueltos en papel coreano pastel.",
+                includes: ["6 tulipanes eternos en tonos pasteles", "Envoltura coreana impermeable", "Moño doble y tarjetita dedicatoria"]
+            },
+            {
+                id: 3, name: "Osito Nube & Taza Pastel", category: "Tazas & Peluches", price: "Desde $420 MXN",
+                tag: "Súper Tierno", emoji: "🧸", bg: "bg-lilac-soft/45", featured: true,
+                desc: "Dúo adorable de peluche abrazable con aroma suave a vainilla y taza decorada.",
+                includes: ["Peluche suave de 25 cm con moñito", "Taza pastel con cucharita dorada", "Bolsa de regalo con papel china"]
+            },
+            {
+                id: 4, name: "Cúpula Rosa Encantada", category: "Flores & Ramos", price: "Desde $450 MXN",
+                tag: "Con Luz LED", emoji: "🌹", bg: "bg-pink-soft/45", featured: false,
+                desc: "Rosa eterna rosa pastel dentro de domo cristalino con serie de lucecitas cálidas.",
+                includes: ["Domo con base de madera clara", "Rosa eterna y pétalos decorativos", "Luces LED con pilas incluidas"]
+            },
+            {
+                id: 5, name: "Caja de Macarons Arcoíris", category: "Detalles Dulces", price: "Desde $260 MXN",
+                tag: "Artesanal", emoji: "🧁", bg: "bg-butter-soft/65", featured: false,
+                desc: "8 macarons franceses artesanales en colores pasteles: fresa, lavanda, pistache y vainilla.",
+                includes: ["8 macarons frescos del día", "Caja con ventana transparente", "Sticker floral y listón"]
+            },
+            {
+                id: 6, name: "Mini Caja Chispas de Amor", category: "Cajas Sorpresa", price: "Desde $290 MXN",
+                tag: "Detalle Express", emoji: "💝", bg: "bg-butter-soft/60", featured: false,
+                desc: "Pequeña en tamaño pero enorme en cariño, perfecta para un detalle espontáneo.",
+                includes: ["Trufas de chocolate artesanal", "Llavero floral hecho a mano", "Tarjeta personalizada con aroma"]
+            },
+            {
+                id: 7, name: "Conejita Pompón Lavanda", category: "Tazas & Peluches", price: "Desde $360 MXN",
+                tag: "Edición Cute", emoji: "🐰", bg: "bg-lilac-soft/50", featured: false,
+                desc: "Tierna conejita de orejas largas con vestidito floral desmontable.",
+                includes: ["Peluche conejita 28 cm", "Empaque en cajita visor", "Moño lavanda y tarjeta"]
+            },
+            {
+                id: 8, name: "Frasco de Gomitas Estelares", category: "Detalles Dulces", price: "Desde $185 MXN",
+                tag: "Dulce Mimito", emoji: "🍬", bg: "bg-mint-soft/60", featured: false,
+                desc: "Frasco reutilizable decorado con listón, lleno de gomitas suaves y bombones pasteles.",
+                includes: ["Frasco de vidrio con tapa decorada", "Mix de gomitas y malvaviscos", "Etiqueta personalizada con nombre"]
+            }
+        ];
+
+        const packagesData = [
+            {
+                name: "Cumpleaños Mágico 🎂", price: "Desde $650 MXN", badge: "Más Pedido",
+                color: "from-pink-soft/55 to-butter-soft/55", emoji: "🎉",
+                items: ["Caja grande en tu color pastel favorito", "Mini peluche abrazable", "6 Macarons artesanales", "Vela aromática + Globo metálico", "Tarjeta escrita a mano"]
+            },
+            {
+                name: "Aniversario Dulce 💕", price: "Desde $790 MXN", badge: "Romántico",
+                color: "from-lilac-soft/55 to-pink-soft/55", emoji: "💐",
+                items: ["Ramo de 8 Rosas Eternas", "Caja de trufas de chocolate", "2 Fotos estilo Polaroid impresas", "Lucecitas LED decorativas", "Dedicatoria especial con pétalos"]
+            },
+            {
+                name: "Amistad Pastel 🌈", price: "Desde $480 MXN", badge: "Ideal Besties",
+                color: "from-mint-soft/65 to-lilac-soft/45", emoji: "🦋",
+                items: ["2 Pulseras de la amistad hechas a mano", "Frasco de gomitas estelares", "Taza kawaii con cucharita", "Planilla de stickers florales", "Empaque con confeti brillante"]
+            },
+            {
+                name: "Graduación Brillante 🎓", price: "Desde $590 MXN", badge: "Celebración",
+                color: "from-butter-soft/65 to-mint-soft/55", emoji: "🌟",
+                items: ["Ramo de flores eternas con birrete mini", "Osito graduado de peluche", "Chocolates finos en tonos dorados", "Tarjeta conmemorativa personalizada", "Bolsa boutique con listón"]
+            }
+        ];
+
+        const galleryData = [
+            { title: "Cumpleaños de Camila", emoji: "🎂🌷", bg: "bg-pink-soft/55", rot: "-rotate-2", desc: "Caja gigante rosa pastel con tulipanes eternos y macarons de fresa diseñada especialmente para celebrar sus 20 años." },
+            { title: "Aniversario en Lavanda", emoji: "💜🧸", bg: "bg-lilac-soft/55", rot: "rotate-2", desc: "Combinación mágica de osito peluche, flores preservadas y una carta escrita a mano en papel perfumado." },
+            { title: "Logro de Graduación", emoji: "🎓💐", bg: "bg-mint-soft/65", rot: "-rotate-1", desc: "Ramo eterno en tonos menta y amarillo suave con chocolates artesanales para celebrar el fin de carrera." },
+            { title: "Sorpresa entre Besties", emoji: "🌈🧁", bg: "bg-butter-soft/75", rot: "rotate-1", desc: "Caja llena de dulces pasteles, stickers kawaii y fotos polaroid entregada de sorpresa." },
+            { title: "Cúpula Encantada", emoji: "🌹✨", bg: "bg-pink-soft/45", rot: "-rotate-2", desc: "Rosa eterna rosa pastel con luces cálidas lista para iluminar noches especiales." },
+            { title: "Mañana Dulce", emoji: "☕🌸", bg: "bg-lilac-soft/45", rot: "rotate-2", desc: "Taza kawaii acompañada de galletas decoradas con glaseado pastel y ramito de margaritas." }
+        ];
+
+        /* =========================================================
+           2. ESTADO DEL DISEÑADOR DE IDEAS
+        ========================================================= */
+        const ideaState = {
+            boxColor: '#FFD6E7',
+            boxName: 'Rosa Pastel',
+            ribbonColor: '#FF9EBB',
+            ribbonName: 'Satín Rosa',
+            flowerEmoji: '🌹',
+            flowerName: 'Rosas Eternas',
+            note: '¡Con todo mi cariño para ti! 🌸'
+        };
+
+        /* =========================================================
+           3. NAVEGACIÓN SPA (6 PESTAÑAS)
+        ========================================================= */
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        /* =========================================================
+           4. RENDERIZADO DE CATÁLOGO, DESTACADOS, PAQUETES Y GALERÍA
+        ========================================================= */
+        function createCatalogCard(item) {
+            return `
+                <div class="bg-white rounded-3xl p-5 shadow-cute hover:shadow-cute-hover border-2 border-white hover:border-pink-soft transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="${item.bg} rounded-2xl h-44 flex items-center justify-center relative mb-4 overflow-hidden">
+                            <span class="absolute top-3 left-3 bg-white/90 text-ink-cute text-[11px] font-display font-bold px-3 py-1 rounded-full shadow-xs">${item.tag}</span>
+                            <span class="text-7xl group-hover:scale-110 transition-transform duration-300">${item.emoji}</span>
+                        </div>
+                        <span class="text-xs font-bold text-lilac-deep uppercase tracking-wide">${item.category}</span>
+                        <h3 class="font-display font-bold text-lg text-ink-cute mt-0.5">${item.name}</h3>
+                        <p class="text-xs text-ink-cute/75 mt-1.5 leading-relaxed">${item.desc}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 mt-4 border-t border-pink-soft/50">
+                        <div>
+                            <span class="text-[10px] text-ink-cute/60 block">Referencia</span>
+                            <span class="font-display font-bold text-base text-pink-deep">${item.price}</span>
+                        </div>
+                        <button onclick="openCatalogModal(${item.id})" class="bg-pink-soft hover:bg-pink-cute text-ink-cute hover:text-white font-display font-semibold text-xs px-4 py-2.5 rounded-full transition-all active:scale-95">
+                            Ver detalles 🔍
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFeatured() {
+            document.getElementById('featured-grid').innerHTML = catalogItems.filter(i => i.featured).map(createCatalogCard).join('');
+        }
+
+        function filterCatalog(category) {
+            const filtered = category === 'Todos' ? catalogItems : catalogItems.filter(i => i.category === category);
+            document.getElementById('catalog-grid').innerHTML = filtered.map(createCatalogCard).join('');
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.textContent.includes(category)) {
+                    btn.className = 'filter-btn active px-5 py-2.5 rounded-full font-display font-semibold text-sm bg-pink-cute text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'filter-btn px-5 py-2.5 rounded-full font-display font-semibold text-sm bg-white text-ink-cute border border-pink-soft hover:bg-pink-soft/40 transition-all';
+                }
+            });
+        }
+
+        function renderPackages() {
+            document.getElementById('packages-grid').innerHTML = packagesData.map(pkg => `
+                <div class="bg-gradient-to-br ${pkg.color} rounded-[2rem] p-6 sm:p-8 shadow-cute border-2 border-white flex flex-col justify-between hover:-translate-y-1 transition-transform">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-5xl bg-white/85 w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm">${pkg.emoji}</span>
+                            <span class="bg-white text-pink-deep font-display font-bold text-xs px-3.5 py-1.5 rounded-full shadow-sm">✨ ${pkg.badge}</span>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl text-ink-cute mb-3">${pkg.name}</h3>
+                        <ul class="space-y-2 mb-6">
+                            ${pkg.items.map(it => `<li class="text-sm font-medium flex items-center gap-2"><span class="text-pink-deep">🌸</span> ${it}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="bg-white/90 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[11px] text-ink-cute/60 block">Precio de referencia</span>
+                            <span class="font-display font-bold text-xl text-pink-deep">${pkg.price}</span>
+                        </div>
+                        <button onclick="goToQuote('Paquete por ocasión', 'Hola! Me gustaría cotizar el paquete: ${pkg.name} (${pkg.price}).')" class="bg-gradient-to-r from-pink-cute to-pink-deep text-white font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-full shadow-sm hover:scale-105 transition-all">
+                            Cotizar 💌
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderGallery() {
+            document.getElementById('gallery-grid').innerHTML = galleryData.map((g, idx) => `
+                <div onclick="openGalleryLightbox(${idx})" class="polaroid-card cursor-pointer bg-white p-4 pb-6 rounded-2xl shadow-cute border border-pink-soft/60 ${g.rot}">
+                    <div class="${g.bg} h-48 rounded-xl flex items-center justify-center text-6xl mb-4 relative overflow-hidden">
+                        <span>${g.emoji}</span>
+                        <span class="absolute bottom-2 right-2 bg-white/85 text-[10px] font-bold px-2.5 py-1 rounded-full">Ver en grande 🔍</span>
+                    </div>
+                    <h4 class="font-display font-bold text-lg text-ink-cute text-center">${g.title}</h4>
+                    <p class="text-xs text-center text-ink-cute/60 mt-1">Pétalos & Chispas 🌸</p>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================
+           5. DISEÑADOR DE IDEAS INTERACTIVO
+        ========================================================= */
+        function updateIdea(type, val1, val2) {
+            if (type === 'boxColor') {
+                ideaState.boxColor = val1;
+                ideaState.boxName = val2;
+                document.getElementById('svg-idea-body').setAttribute('fill', val1);
+                document.getElementById('svg-idea-lid').setAttribute('fill', val1);
+                document.getElementById('sum-box').textContent = val2;
+                document.querySelectorAll('.idea-color-btn').forEach(btn => {
+                    btn.classList.remove('ring-2', 'ring-pink-deep', 'bg-pink-soft/50');
+                    if (btn.textContent.includes(val2)) btn.classList.add('ring-2', 'ring-pink-deep', 'bg-pink-soft/50');
+                });
+            } else if (type === 'ribbon') {
+                ideaState.ribbonColor = val1;
+                ideaState.ribbonName = val2;
+                document.getElementById('svg-idea-ribbon-v').setAttribute('fill', val1);
+                document.getElementById('svg-idea-ribbon-h').setAttribute('fill', val1);
+                document.getElementById('sum-ribbon').textContent = val2;
+                document.querySelectorAll('.idea-rib-btn').forEach(b => b.classList.remove('border-pink-deep', 'bg-pink-soft/30'));
+                document.getElementById('rib-' + val2).classList.add('border-pink-deep', 'bg-pink-soft/30');
+            } else if (type === 'flower') {
+                ideaState.flowerEmoji = val1;
+                ideaState.flowerName = val2;
+                document.getElementById('preview-idea-flower').textContent = val1;
+                document.getElementById('sum-flower').textContent = val2;
+                document.querySelectorAll('.idea-flw-btn').forEach(b => b.classList.remove('border-lilac-deep', 'bg-lilac-soft/35'));
+                document.getElementById('flw-' + val2).classList.add('border-lilac-deep', 'bg-lilac-soft/35');
+            }
+        }
+
+        function updateIdeaNote(val) {
+            ideaState.note = val.trim() || '¡Con todo mi cariño para ti! 🌸';
+            document.getElementById('preview-idea-note').textContent = `"${ideaState.note}"`;
+        }
+
+        function quoteCustomIdea() {
+            const msg = `Hola! Diseñé esta idea en la web y me gustaría cotizarla:\n- Color de caja: ${ideaState.boxName}\n- Moño/Listón: ${ideaState.ribbonName}\n- Flor decorativa: ${ideaState.flowerName}\n- Dedicatoria: "${ideaState.note}"`;
+            goToQuote('Cotización personalizada', msg);
+            launchFireworkBurst(3);
+        }
+
+        function goToQuote(topic, message) {
+            closeModal();
+            switchTab('contacto');
+            document.getElementById('contact-topic').value = topic;
+            document.getElementById('contact-msg').value = message;
+            showToast('💌 ¡Listo! Solo completa tu nombre y envía tu consulta');
+        }
+
+        /* =========================================================
+           6. MODALES (CATÁLOGO Y GALERÍA), CONTACTO, FAQ Y TOAST
+        ========================================================= */
+        function openCatalogModal(id) {
+            const item = catalogItems.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-visual').textContent = item.emoji;
+            document.getElementById('modal-visual').className = `w-28 h-28 mx-auto rounded-3xl ${item.bg} flex items-center justify-center text-6xl shadow-sm`;
+            document.getElementById('modal-badge').textContent = item.category;
+            document.getElementById('modal-title').textContent = item.name;
+            document.getElementById('modal-desc').textContent = item.desc;
+
+            const extra = document.getElementById('modal-extra');
+            extra.innerHTML = `<p class="font-display font-bold text-pink-deep mb-1">¿Qué incluye?</p>` +
+                item.includes.map(inc => `<p>• ${inc}</p>`).join('');
+            extra.classList.remove('hidden');
+
+            document.getElementById('modal-price').textContent = item.price;
+            document.getElementById('modal-price-row').classList.remove('hidden');
+
+            const qBtn = document.getElementById('modal-quote-btn');
+            qBtn.classList.remove('hidden');
+            qBtn.onclick = () => goToQuote('Información de catálogo', `Hola! Me gustaría pedir más información y cotizar: ${item.name} (${item.price}).`);
+
+            showModal();
+        }
+
+        function openGalleryLightbox(idx) {
+            const g = galleryData[idx];
+            document.getElementById('modal-visual').textContent = g.emoji;
+            document.getElementById('modal-visual').className = `w-36 h-36 mx-auto rounded-3xl ${g.bg} flex items-center justify-center text-7xl shadow-sm`;
+            document.getElementById('modal-badge').textContent = 'Galería Pétalos & Chispas';
+            document.getElementById('modal-title').textContent = g.title;
+            document.getElementById('modal-desc').textContent = g.desc;
+            document.getElementById('modal-extra').classList.add('hidden');
+            document.getElementById('modal-price-row').classList.add('hidden');
+            document.getElementById('modal-quote-btn').classList.add('hidden');
+            showModal();
+        }
+
+        function showModal() {
+            const m = document.getElementById('info-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal() {
+            const m = document.getElementById('info-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            document.getElementById('contact-form').reset();
+            launchFireworkBurst(6);
+            showToast('🌸✨ ¡Consulta enviada! Te responderemos muy pronto con cariño.');
+        }
+
+        function toggleFaq(num) {
+            const content = document.getElementById('faq-content-' + num);
+            const icon = document.getElementById('faq-icon-' + num);
+            content.classList.toggle('hidden');
+            icon.textContent = content.classList.contains('hidden') ? '+' : '−';
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 3000);
+        }
+
+        /* =========================================================
+           7. PÉTALOS FLOTANTES DECORATIVOS
+        ========================================================= */
+        function createFloatingPetals() {
+            const container = document.getElementById('petals-container');
+            const colors = ['#FFD6E7', '#E8D7FF', '#FFF2B2', '#FF9EBB', '#D4F8E8'];
+            for (let i = 0; i < 14; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                const size = 12 + Math.random() * 14;
+                petal.style.left = (Math.random() * 95) + 'vw';
+                petal.style.animationDuration = (12 + Math.random() * 12) + 's';
+                petal.style.animationDelay = '-' + (Math.random() * 10) + 's';
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                petal.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><path d="M12 2C12 2 18 7 18 13C18 17 15 20 12 20C9 20 6 17 6 13C6 7 12 2 12 2Z"/></svg>`;
+                container.appendChild(petal);
+            }
+        }
+
+        /* =========================================================
+           8. MOTOR DE PIROTECNIA / FUEGOS ARTIFICIALES LATERALES
+        ========================================================= */
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let rockets = [];
+        let particles = [];
+        let fireworksActive = true;
+        let autoLaunchTimer = 0;
+
+        const fwColors = ['#FF9EBB', '#FFD166', '#E8D7FF', '#80ED99', '#FFD6E7', '#FFE066', '#B8F2E6', '#E86A92'];
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        class Rocket {
+            constructor() {
+                this.x = canvas.width * (0.25 + Math.random() * 0.6);
+                this.y = canvas.height + 10;
+                this.targetY = canvas.height * (0.15 + Math.random() * 0.45);
+                this.speed = 6 + Math.random() * 3.5;
+                this.color = fwColors[Math.floor(Math.random() * fwColors.length)];
+                this.trail = [];
+            }
+            update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > 8) this.trail.shift();
+                this.y -= this.speed;
+                if (this.y <= this.targetY) {
+                    this.explode();
+                    return false;
+                }
+                return true;
+            }
+            draw() {
+                ctx.beginPath();
+                for (let i = 0; i < this.trail.length; i++) {
+                    const p = this.trail[i];
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = i / this.trail.length;
+                    ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+                }
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+            explode() {
+                const count = 32 + Math.floor(Math.random() * 20);
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 / count) * i + (Math.random() * 0.2);
+                    const speed = 1.5 + Math.random() * 4.2;
+                    particles.push(new Particle(this.x, this.y, angle, speed, this.color));
+                }
+            }
+        }
+
+        class Particle {
+            constructor(x, y, angle, speed, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.color = color;
+                this.alpha = 1;
+                this.decay = 0.014 + Math.random() * 0.012;
+                this.size = 2 + Math.random() * 2.5;
+            }
+            update() {
+                this.vx *= 0.97;
+                this.vy *= 0.97;
+                this.vy += 0.06;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+                return this.alpha > 0;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function launchFireworkBurst(count = 4) {
+            if (!fireworksActive) toggleFireworks();
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => rockets.push(new Rocket()), i * 160);
+            }
+        }
+
+        function toggleFireworks() {
+            fireworksActive = !fireworksActive;
+            const btn = document.getElementById('toggle-fw-btn');
+            btn.textContent = fireworksActive ? '⏸️ Pausar' : '▶️ Activar';
+            if (!fireworksActive) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function animateFireworks() {
+            requestAnimationFrame(animateFireworks);
+            if (!fireworksActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            autoLaunchTimer++;
+            if (autoLaunchTimer > 75) {
+                rockets.push(new Rocket());
+                autoLaunchTimer = 0;
+            }
+
+            rockets = rockets.filter(r => { r.draw(); return r.update(); });
+            particles = particles.filter(p => { p.draw(); return p.update(); });
+        }
+
+        /* =========================================================
+           9. INICIALIZACIÓN AL CARGAR LA PÁGINA
+        ========================================================= */
+        window.onload = function() {
+            resizeCanvas();
+            createFloatingPetals();
+            renderFeatured();
+            filterCatalog('Todos');
+            renderPackages();
+            renderGallery();
+            animateFireworks();
+            launchFireworkBurst(2);
+        };
+    </script>
+</body>
+</html>
